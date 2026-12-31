@@ -314,11 +314,23 @@ in_wp( 'arrobo_co_checklist_run();' );
 $cookie = login();
 $r      = http( '/wp-admin/index.php', null, array(), $cookie );
 check( 'aviso crítico en el escritorio', 200 === $r['code'] && has( $r['body'], 'Hay clave de Resend' ) );
-$tabs = array( '' => 'Pendientes (', '&tab=mail' => 'Correo de prueba', '&tab=status' => 'Módulos' );
+$tabs = array( '' => 'Pendientes (', '&tab=mail' => 'Correo de prueba', '&tab=status' => 'ARROBO_CO_HSTS_MAX_AGE' );
 foreach ( $tabs as $tab => $text ) {
 	$r = http( "/wp-admin/tools.php?page=arrobo-core$tab", null, array(), $cookie );
 	check( "página$tab", 200 === $r['code'] && has( $r['body'], $text ) && has( $r['body'], '</html>' ) );
 }
+$status = http( '/wp-admin/tools.php?page=arrobo-core&tab=status', null, array(), $cookie )['body'];
+check( 'las opciones no muestran la clave', ! has( $status, 're_x' ) && 1 === substr_count( $status, 'Fijado en este sitio' ) );
+
+// Every option must be documented in the config template, and vice versa.
+preg_match_all( '/ARROBO_CO_[A-Z_]+/', file_get_contents( "$root/samples/arrobo-config.php" ), $m );
+$sample  = array_diff( array_unique( $m[0] ), array( 'ARROBO_CO_DISABLED' ) );
+$options = in_wp( '$n=[];foreach(arrobo_co_options() as $g)foreach($g as $k=>$v)$n[]="ARROBO_CO_".$k;return $n;' );
+preg_match_all( '/ARROBO_CO_[A-Z_]+[A-Z]/', $source, $m );
+$used = array_diff( array_unique( $m[0] ), array( 'ARROBO_CO_DISABLED', 'ARROBO_CO_VERSION' ) );
+check( 'la plantilla de configuración está completa', ! array_diff( $options, $sample ) && ! array_diff( $sample, $options ), array( array_diff( $options, $sample ), array_diff( $sample, $options ) ) );
+check( 'no hay opciones sin registrar', ! array_diff( $used, $options ), array_values( array_diff( $used, $options ) ) );
+
 $page = http( '/wp-admin/tools.php?page=arrobo-core', null, array(), $cookie )['body'];
 
 /** Submit one of the page's own forms. */

@@ -8,6 +8,7 @@
 - Interruptor propio para cada protección de seguridad e interruptor de emergencia (`ARROBO_CO_DISABLED`).
 - HSTS activo en los sitios con HTTPS: el navegador recuerda durante 30 días que debe usar siempre la conexión segura.
 - Aviso cuando la API REST está bloqueada para Ottokit, Complianz, JetEngine, WooCommerce o Contact Form 7.
+- Lista de todas las opciones, con su valor actual, en Herramientas → Arrobo Core → Estado y opciones. Las nuevas aparecen solas al actualizar.
 
 ### Corregido
 - El actualizador rechaza archivos rotos o que no corresponden a la versión anunciada, comprueba el sitio después de instalar y restaura la versión anterior si deja de responder.

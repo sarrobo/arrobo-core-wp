@@ -10,7 +10,9 @@
  *    nombre exacto. No subas la carpeta samples ni otra copia: WordPress carga
  *    todos los .php de mu-plugins y las constantes chocarían.
  * 2. Quita las // solo en lo que cambie en este sitio.
- * 3. Las actualizaciones automáticas nunca tocan este archivo.
+ * 3. Las actualizaciones automáticas nunca tocan este archivo, y no hace falta
+ *    ponerlo al día: las opciones nuevas llegan con un valor por defecto seguro.
+ *    La lista vigente está en Herramientas → Arrobo Core → Estado y opciones.
  *
  * Emergencia: si Arrobo Core impide entrar al sitio, agrega a wp-config.php
  *     define( 'ARROBO_CO_DISABLED', true );

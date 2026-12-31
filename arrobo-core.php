@@ -28,163 +28,106 @@ if ( defined( 'ARROBO_CO_DISABLED' ) && ARROBO_CO_DISABLED ) {
 define( 'ARROBO_CO_VERSION', '2.1.0' );
 
 // ========================
-// MODULE SWITCHES
+// OPTIONS
 // ========================
+//
+// Single source for every option: its default here, the table in Tools → Arrobo
+// Core → Estado y opciones, and the test that keeps samples/arrobo-config.php complete.
+// Options arrive with a safe default, so existing sites never need to edit
+// arrobo-config.php: that file only holds exceptions.
 
-if ( ! defined( 'ARROBO_CO_LOGIN_BRANDING' ) ) {
-	define( 'ARROBO_CO_LOGIN_BRANDING', true );
-}
-if ( ! defined( 'ARROBO_CO_CLEAN_ADMIN_BAR' ) ) {
-	define( 'ARROBO_CO_CLEAN_ADMIN_BAR', true );
-}
-if ( ! defined( 'ARROBO_CO_ADMIN_FOOTER' ) ) {
-	define( 'ARROBO_CO_ADMIN_FOOTER', true );
-}
-if ( ! defined( 'ARROBO_CO_DYNAMIC_EMAIL' ) ) {
-	define( 'ARROBO_CO_DYNAMIC_EMAIL', true );
-}
-if ( ! defined( 'ARROBO_CO_SECURITY' ) ) {
-	define( 'ARROBO_CO_SECURITY', true );
-}
-if ( ! defined( 'ARROBO_CO_WP_CLEANUP' ) ) {
-	define( 'ARROBO_CO_WP_CLEANUP', true );
-}
-if ( ! defined( 'ARROBO_CO_DISABLE_GUTENBERG' ) ) {
-	define( 'ARROBO_CO_DISABLE_GUTENBERG', true );
-}
-if ( ! defined( 'ARROBO_CO_DISABLE_COMMENTS' ) ) {
-	define( 'ARROBO_CO_DISABLE_COMMENTS', true );
-}
-if ( ! defined( 'ARROBO_CO_WP_PERFORMANCE' ) ) {
-	define( 'ARROBO_CO_WP_PERFORMANCE', true );
-}
-if ( ! defined( 'ARROBO_CO_SELF_UPDATE' ) ) {
-	define( 'ARROBO_CO_SELF_UPDATE', true );
-}
-if ( ! defined( 'ARROBO_CO_EMAIL_DELIVERY' ) ) {
-	define( 'ARROBO_CO_EMAIL_DELIVERY', true );
-}
-if ( ! defined( 'ARROBO_CO_MAIL_LOG' ) ) {
-	define( 'ARROBO_CO_MAIL_LOG', true );
-}
-if ( ! defined( 'ARROBO_CO_CHECKLIST' ) ) {
-	define( 'ARROBO_CO_CHECKLIST', true );
-}
-
-// ------------------------
-// Security switches (Module 5). Each protection can be turned off per site.
-// ------------------------
-
-if ( ! defined( 'ARROBO_CO_SEC_HIDE_USERS' ) ) {
-	define( 'ARROBO_CO_SEC_HIDE_USERS', true );
-}
-if ( ! defined( 'ARROBO_CO_SEC_XMLRPC' ) ) {
-	define( 'ARROBO_CO_SEC_XMLRPC', true );
-}
-if ( ! defined( 'ARROBO_CO_SEC_HIDE_VERSION' ) ) {
-	define( 'ARROBO_CO_SEC_HIDE_VERSION', true );
-}
-if ( ! defined( 'ARROBO_CO_SEC_FILE_EDIT' ) ) {
-	define( 'ARROBO_CO_SEC_FILE_EDIT', true );
-}
-if ( ! defined( 'ARROBO_CO_SEC_APP_PASSWORDS' ) ) {
-	define( 'ARROBO_CO_SEC_APP_PASSWORDS', true );
-}
-if ( ! defined( 'ARROBO_CO_SEC_HEADERS' ) ) {
-	define( 'ARROBO_CO_SEC_HEADERS', true );
-}
-if ( ! defined( 'ARROBO_CO_SEC_UPLOADS' ) ) {
-	define( 'ARROBO_CO_SEC_UPLOADS', true );
-}
-// Opt-in: redirects /author/<slug>/ to home. Off because some blogs need them.
-if ( ! defined( 'ARROBO_CO_SEC_AUTHOR_ARCHIVES' ) ) {
-	define( 'ARROBO_CO_SEC_AUTHOR_ARCHIVES', false );
-}
-// Seconds browsers remember to use HTTPS only (HSTS), renewed on every visit.
-// 0 makes them forget it. false leaves the header to the hosting.
-if ( ! defined( 'ARROBO_CO_HSTS_MAX_AGE' ) ) {
-	define( 'ARROBO_CO_HSTS_MAX_AGE', 30 * DAY_IN_SECONDS );
+/**
+ * Every option: constant suffix => array( default, description ).
+ * A null default means the option is not defined unless the site sets it.
+ *
+ * @return array
+ */
+function arrobo_co_options() {
+	return array(
+		'Módulos'               => array(
+			'LOGIN_BRANDING'    => array( true, 'Marca del sitio en la página de ingreso.' ),
+			'CLEAN_ADMIN_BAR'   => array( true, 'Quita accesos sobrantes de la barra superior.' ),
+			'ADMIN_FOOTER'      => array( true, 'Firma de Arrobo & Co en el pie del panel.' ),
+			'DYNAMIC_EMAIL'     => array( true, 'Remitente noreply@ con el nombre del sitio.' ),
+			'SECURITY'          => array( true, 'Protecciones de seguridad.' ),
+			'WP_CLEANUP'        => array( true, 'Limpieza del encabezado de las páginas.' ),
+			'DISABLE_GUTENBERG' => array( true, 'Editor clásico en lugar del editor de bloques.' ),
+			'DISABLE_COMMENTS'  => array( true, 'Cierra los comentarios.' ),
+			'WP_PERFORMANCE'    => array( true, 'Heartbeat, revisiones y guardado automático.' ),
+			'SELF_UPDATE'       => array( true, 'Actualizaciones automáticas de Arrobo Core.' ),
+			'EMAIL_DELIVERY'    => array( true, 'Envío con Resend cuando hay clave.' ),
+			'MAIL_LOG'          => array( true, 'Registro de correos enviados.' ),
+			'CHECKLIST'         => array( true, 'Checklist de seguridad y optimización.' ),
+		),
+		'Seguridad'             => array(
+			'SEC_HIDE_USERS'      => array( true, 'Oculta el usuario de ingreso en la API, el RSS, oEmbed, el mapa del sitio y los errores.' ),
+			'SEC_XMLRPC'          => array( true, 'Cierra XML-RPC, salvo con Jetpack o WooPayments.' ),
+			'SEC_HIDE_VERSION'    => array( true, 'Oculta la versión de WordPress.' ),
+			'SEC_FILE_EDIT'       => array( true, 'Desactiva el editor de archivos del panel.' ),
+			'SEC_APP_PASSWORDS'   => array( true, 'Desactiva las contraseñas de aplicación. Usa false si un servicio las necesita.' ),
+			'SEC_HEADERS'         => array( true, 'Cabeceras de seguridad.' ),
+			'SEC_UPLOADS'         => array( true, 'Bloquea PHP en la carpeta uploads (Apache y LiteSpeed).' ),
+			// Off by default because some blogs need these pages.
+			'SEC_AUTHOR_ARCHIVES' => array( false, 'Redirige las páginas de autor a la portada.' ),
+			'HSTS_MAX_AGE'        => array( 30 * DAY_IN_SECONDS, 'Segundos que el navegador recuerda usar solo HTTPS. 0 lo olvida; false lo deja en manos del hosting.' ),
+		),
+		'Correo'                => array(
+			// Per-site secret: never give it a default, this file is public.
+			'RESEND_API_KEY'      => array( null, 'Clave de Resend. Sin ella, el correo sale por el hosting.' ),
+			'RESEND_SMTP_PORT'    => array( 587, 'Puerto de Resend: 587, 2587, 465 o 2465.' ),
+			'MAIL_FROM_DOMAIN'    => array( null, 'Dominio verificado en Resend. Obligatorio si hay clave.' ),
+			'MAIL_FROM_POLICY'    => array( 'strict', 'strict: siempre noreply@. woo: respeta el remitente de WooCommerce y otros plugins.' ),
+			'MAIL_REPLY_TO'       => array( null, 'Dirección de respuesta para los mensajes que no traen una.' ),
+			'MAIL_REPLY_TO_FORCE' => array( false, 'Usa esa dirección de respuesta en todos los mensajes.' ),
+			'MAIL_LOG_MAX'        => array( 100, 'Correos que guarda el registro, entre 10 y 1000.' ),
+			// The log holds personal data: recipients and subjects.
+			'MAIL_LOG_DAYS'       => array( 30, 'Días que se guarda cada correo en el registro.' ),
+		),
+		'Marca'                 => array(
+			'FOOTER_URL'            => array( 'https://arrobo.ec', 'Enlace de Arrobo & Co en el pie.' ),
+			'HOSTING'               => array( 'kinsta', 'Hosting que se menciona en el pie: kinsta, hostinger, siteground, none u otro nombre.' ),
+			'HOSTING_URL'           => array( '', 'Enlace del hosting cuando es otro.' ),
+			'LOGIN_COLOR_PRIMARY'   => array( '#1F123F', 'Fondo de la página de ingreso.' ),
+			'LOGIN_COLOR_SECONDARY' => array( '#1E293B', 'Fondo del formulario de ingreso.' ),
+			'LOGIN_COLOR_ACCENT'    => array( '#E40046', 'Color del botón de ingreso.' ),
+		),
+		'Contenido y rendimiento' => array(
+			'COMMENTS_KEEP_ON'    => array( 'product', 'Tipos de contenido que conservan comentarios, separados por comas. product: reseñas de WooCommerce.' ),
+			'HEARTBEAT_BEHAVIOR'  => array( 'only_editing', 'only_editing, disable o default.' ),
+			'HEARTBEAT_FREQUENCY' => array( 60, 'Segundos entre consultas en el editor.' ),
+			'POST_REVISIONS'      => array( 3, 'Revisiones que se guardan de cada contenido.' ),
+			'AUTOSAVE_INTERVAL'   => array( 300, 'Segundos entre guardados automáticos.' ),
+		),
+		'Actualizaciones'       => array(
+			'UPDATE_FREQUENCY' => array( 1, 'Días entre búsquedas de actualizaciones.' ),
+			'UPDATE_URL'       => array( 'https://arrobo.ec/agency/update.json', 'Dirección que anuncia las versiones.' ),
+		),
+	);
 }
 
-// ========================
-// CONFIGURATION
-// ========================
+/**
+ * Apply defaults to the options the site has not set.
+ *
+ * @return array Constants set by the site, before defaults.
+ */
+function arrobo_co_site_options() {
+	static $set = null;
+	if ( null === $set ) {
+		$set = array();
+		foreach ( arrobo_co_options() as $options ) {
+			foreach ( $options as $suffix => $option ) {
+				if ( defined( 'ARROBO_CO_' . $suffix ) ) {
+					$set[] = 'ARROBO_CO_' . $suffix;
+				} elseif ( null !== $option[0] ) {
+					define( 'ARROBO_CO_' . $suffix, $option[0] );
+				}
+			}
+		}
+	}
+	return $set;
+}
 
-if ( ! defined( 'ARROBO_CO_FOOTER_URL' ) ) {
-	define( 'ARROBO_CO_FOOTER_URL', 'https://arrobo.ec' );
-}
-if ( ! defined( 'ARROBO_CO_HOSTING' ) ) {
-	define( 'ARROBO_CO_HOSTING', 'kinsta' );
-}
-if ( ! defined( 'ARROBO_CO_HOSTING_URL' ) ) {
-	define( 'ARROBO_CO_HOSTING_URL', '' );
-}
-if ( ! defined( 'ARROBO_CO_LOGIN_COLOR_PRIMARY' ) ) {
-	define( 'ARROBO_CO_LOGIN_COLOR_PRIMARY', '#1F123F' );
-}
-if ( ! defined( 'ARROBO_CO_LOGIN_COLOR_SECONDARY' ) ) {
-	define( 'ARROBO_CO_LOGIN_COLOR_SECONDARY', '#1E293B' );
-}
-if ( ! defined( 'ARROBO_CO_LOGIN_COLOR_ACCENT' ) ) {
-	define( 'ARROBO_CO_LOGIN_COLOR_ACCENT', '#E40046' );
-}
-if ( ! defined( 'ARROBO_CO_UPDATE_URL' ) ) {
-	define( 'ARROBO_CO_UPDATE_URL', 'https://arrobo.ec/agency/update.json' );
-}
-if ( ! defined( 'ARROBO_CO_UPDATE_FREQUENCY' ) ) {
-	define( 'ARROBO_CO_UPDATE_FREQUENCY', 1 );
-}
-if ( ! defined( 'ARROBO_CO_HEARTBEAT_BEHAVIOR' ) ) {
-	define( 'ARROBO_CO_HEARTBEAT_BEHAVIOR', 'only_editing' );
-}
-if ( ! defined( 'ARROBO_CO_HEARTBEAT_FREQUENCY' ) ) {
-	define( 'ARROBO_CO_HEARTBEAT_FREQUENCY', 60 );
-}
-if ( ! defined( 'ARROBO_CO_POST_REVISIONS' ) ) {
-	define( 'ARROBO_CO_POST_REVISIONS', 3 );
-}
-if ( ! defined( 'ARROBO_CO_AUTOSAVE_INTERVAL' ) ) {
-	define( 'ARROBO_CO_AUTOSAVE_INTERVAL', 300 );
-}
-// Comma-separated post types that keep comments. Products: WooCommerce reviews.
-if ( ! defined( 'ARROBO_CO_COMMENTS_KEEP_ON' ) ) {
-	define( 'ARROBO_CO_COMMENTS_KEEP_ON', 'product' );
-}
-if ( ! defined( 'ARROBO_CO_RESEND_SMTP_PORT' ) ) {
-	define( 'ARROBO_CO_RESEND_SMTP_PORT', 587 );
-}
-// NOTE: ARROBO_CO_RESEND_API_KEY is intentionally NOT defined here.
-// It is a per-site secret and must be set only in arrobo-config.php.
-// Without it, the Email Delivery module stays inert (default wp_mail).
-
-// From-address policy for Module 4. Allowed values:
-//   'strict' (default) — force noreply@<domain> on every email.
-//   'woo'              — fallback only: WooCommerce and other plugins that
-//                        filter the sender keep control of their own emails.
-if ( ! defined( 'ARROBO_CO_MAIL_FROM_POLICY' ) ) {
-	define( 'ARROBO_CO_MAIL_FROM_POLICY', 'strict' );
-}
-// Max entries kept in the rolling mail log buffer.
-if ( ! defined( 'ARROBO_CO_MAIL_LOG_MAX' ) ) {
-	define( 'ARROBO_CO_MAIL_LOG_MAX', 100 );
-}
-// Days a mail log entry is kept (it holds personal data: recipients, subjects).
-if ( ! defined( 'ARROBO_CO_MAIL_LOG_DAYS' ) ) {
-	define( 'ARROBO_CO_MAIL_LOG_DAYS', 30 );
-}
-// Replace a Reply-To that the message already carries. Off: forms keep theirs.
-if ( ! defined( 'ARROBO_CO_MAIL_REPLY_TO_FORCE' ) ) {
-	define( 'ARROBO_CO_MAIL_REPLY_TO_FORCE', false );
-}
-// NOTE: ARROBO_CO_MAIL_REPLY_TO is intentionally NOT defined here.
-// Optional per-site Reply-To address. Set in arrobo-config.php if needed.
-
-// NOTE: ARROBO_CO_MAIL_FROM_DOMAIN is intentionally NOT defined here.
-// Optional override for the domain part of the noreply@<domain> From.
-// Use when the verified email-sending domain in Resend (or other provider)
-// is NOT the same as home_url() — common when using a subdomain like
-// updates.example.com for transactional mail (deliverability best practice).
-// If unset, falls back to the home_url() host with www. stripped.
+arrobo_co_site_options();
 
 // ========================
 // HELPERS
@@ -2119,7 +2062,7 @@ if ( ARROBO_CO_CHECKLIST ) {
 			return sprintf( 'Actívalo en Perfmatters: %s.', $perfmatters );
 		}
 		if ( ! $enabled ) {
-			return sprintf( 'Está desactivado con %s en arrobo-config.php.', $constant );
+			return sprintf( 'Está desactivado con %s en arrobo-config.php: quita esa línea.', $constant );
 		}
 		return 'Arrobo Core ya lo aplica: limpia la caché del sitio y del hosting. Si sigue, lo está agregando otro plugin o el tema.';
 	}
@@ -2205,12 +2148,12 @@ if ( ARROBO_CO_CHECKLIST ) {
 		}
 		$status = get_option( 'arrobo_co_update_status', array() );
 		if ( empty( $status['time'] ) ) {
-			return arrobo_co_check_result( 'unknown', 'Todavía no se ha hecho la primera revisión.', 'Pulsa "Buscar actualización" en la pestaña Estado.' );
+			return arrobo_co_check_result( 'unknown', 'Todavía no se ha hecho la primera revisión.', 'Pulsa "Buscar actualización" en la pestaña Estado y opciones.' );
 		}
 		if ( 'error' === $status['result'] ) {
 			// A short outage of the update server is not the site's problem.
 			$severe = ! empty( $status['reverted'] ) || $status['since'] < time() - 3 * DAY_IN_SECONDS;
-			return arrobo_co_check_result( 'pending', $status['message'], 'Pulsa "Buscar actualización" en la pestaña Estado cuando esté corregido.', $severe ? '' : 'medium' );
+			return arrobo_co_check_result( 'pending', $status['message'], 'Pulsa "Buscar actualización" en la pestaña Estado y opciones cuando esté corregido.', $severe ? '' : 'medium' );
 		}
 		if ( $status['time'] < time() - 3 * arrobo_co_update_interval() ) {
 			return arrobo_co_check_result( 'pending', sprintf( 'La última revisión fue el %s.', wp_date( 'j/m/Y', $status['time'] ) ), 'Las tareas programadas de WordPress no se están ejecutando: revisa WP-Cron en el hosting.' );
@@ -2734,7 +2677,8 @@ function arrobo_co_page_styles() {
 		.arrobo-co-inline input[type="text"], .arrobo-co-inline input[type="email"] { flex: 1 1 240px; max-width: 420px; }
 		.arrobo-co-empty { background: #fff; border: 1px solid #c3c4c7; border-left: 4px solid #007017; padding: 14px 18px; }
 		.arrobo-co-scroll { overflow-x: auto; }
-		.arrobo-co-scroll table { min-width: 760px; }
+		.arrobo-co-scroll table:not(.arrobo-co-options) { min-width: 760px; }
+		.arrobo-co-options td:first-child { width: 65%; }
 		.arrobo-co td { overflow-wrap: anywhere; }
 	</style>
 	<?php
@@ -2744,7 +2688,7 @@ function arrobo_co_render_page() {
 	$tabs = array(
 		''       => 'Checklist',
 		'mail'   => 'Correo',
-		'status' => 'Estado',
+		'status' => 'Estado y opciones',
 	);
 	if ( ! ARROBO_CO_CHECKLIST ) {
 		unset( $tabs[''] );
@@ -2944,30 +2888,57 @@ function arrobo_co_render_status() {
 		echo '<button class="button">Buscar actualización</button></form></div>';
 	}
 
-	// Constant => label, what Perfmatters takes over when active.
-	$modules = array(
-		'ARROBO_CO_LOGIN_BRANDING'    => array( 'Marca en el ingreso', '' ),
-		'ARROBO_CO_CLEAN_ADMIN_BAR'   => array( 'Barra de administración limpia', '' ),
-		'ARROBO_CO_ADMIN_FOOTER'      => array( 'Pie del panel', '' ),
-		'ARROBO_CO_DYNAMIC_EMAIL'     => array( 'Remitente de correos', '' ),
-		'ARROBO_CO_SECURITY'          => array( 'Seguridad', 'la versión de WordPress' ),
-		'ARROBO_CO_WP_CLEANUP'        => array( 'Limpieza del encabezado', 'todo' ),
-		'ARROBO_CO_DISABLE_GUTENBERG' => array( 'Editor clásico', 'los estilos de bloques' ),
-		'ARROBO_CO_DISABLE_COMMENTS'  => array( 'Comentarios desactivados', 'todo' ),
-		'ARROBO_CO_WP_PERFORMANCE'    => array( 'Rendimiento', 'todo' ),
-		'ARROBO_CO_SELF_UPDATE'       => array( 'Actualizaciones automáticas', '' ),
-		'ARROBO_CO_EMAIL_DELIVERY'    => array( 'Envío con Resend', '' ),
-		'ARROBO_CO_MAIL_LOG'          => array( 'Registro de correos', '' ),
-		'ARROBO_CO_CHECKLIST'         => array( 'Checklist', '' ),
+	echo '<h2>Opciones</h2>';
+	echo '<p>Todas funcionan sin tocar nada. Para cambiar una solo en este sitio, agrégala a <code>arrobo-config.php</code> con esta forma: <code>define( \'NOMBRE\', valor );</code></p>';
+
+	// What Perfmatters takes over when active.
+	$delegated = array(
+		'WP_CLEANUP'        => 'Lo gestiona Perfmatters',
+		'DISABLE_COMMENTS'  => 'Lo gestiona Perfmatters',
+		'WP_PERFORMANCE'    => 'Lo gestiona Perfmatters',
+		'SEC_HIDE_VERSION'  => 'Lo gestiona Perfmatters',
+		'DISABLE_GUTENBERG' => 'Perfmatters gestiona los estilos de bloques',
 	);
-	echo '<h2>Módulos</h2><p>Se cambian en arrobo-config.php.</p>';
-	echo '<div class="arrobo-co-scroll"><table class="widefat striped"><thead><tr><th scope="col">Módulo</th><th scope="col">Estado</th><th scope="col">Constante</th></tr></thead><tbody>';
-	foreach ( $modules as $constant => $module ) {
-		$state = constant( $constant ) ? 'Activo' : 'Desactivado';
-		if ( constant( $constant ) && $module[1] && arrobo_co_perfmatters_active() ) {
-			$state = 'todo' === $module[1] ? 'Lo gestiona Perfmatters' : sprintf( 'Activo. Perfmatters gestiona %s', $module[1] );
+	$set       = arrobo_co_site_options();
+	foreach ( arrobo_co_options() as $group => $options ) {
+		printf( '<h3>%s</h3><div class="arrobo-co-scroll"><table class="widefat striped arrobo-co-options"><thead><tr><th scope="col">Opción</th><th scope="col">Valor</th></tr></thead><tbody>', esc_html( $group ) );
+		foreach ( $options as $suffix => $option ) {
+			$name  = 'ARROBO_CO_' . $suffix;
+			$notes = array();
+			if ( in_array( $name, $set, true ) ) {
+				$notes[] = 'Fijado en este sitio';
+			}
+			if ( isset( $delegated[ $suffix ] ) && constant( $name ) && arrobo_co_perfmatters_active() ) {
+				$notes[] = $delegated[ $suffix ];
+			}
+			printf(
+				'<tr><td>%s<br><code>%s</code></td><td><strong>%s</strong>%s</td></tr>',
+				esc_html( $option[1] ),
+				esc_html( $name ),
+				esc_html( arrobo_co_option_label( $suffix ) ),
+				$notes ? '<br><span class="arrobo-co-meta">' . esc_html( implode( ' · ', $notes ) ) . '</span>' : ''
+			);
 		}
-		printf( '<tr><td>%s</td><td>%s</td><td><code>%s</code></td></tr>', esc_html( $module[0] ), esc_html( $state ), esc_html( $constant ) );
+		echo '</tbody></table></div>';
 	}
-	echo '</tbody></table></div>';
+}
+
+/**
+ * Readable current value of an option. Never prints the API key.
+ *
+ * @param string $suffix Constant suffix.
+ * @return string
+ */
+function arrobo_co_option_label( $suffix ) {
+	$value = defined( 'ARROBO_CO_' . $suffix ) ? constant( 'ARROBO_CO_' . $suffix ) : null;
+	if ( null === $value || '' === $value ) {
+		return 'Sin definir';
+	}
+	if ( 'RESEND_API_KEY' === $suffix ) {
+		return 'Definida';
+	}
+	if ( is_bool( $value ) ) {
+		return $value ? 'Activo' : 'Desactivado';
+	}
+	return is_scalar( $value ) ? (string) $value : 'No válido';
 }
