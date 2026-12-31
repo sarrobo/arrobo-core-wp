@@ -3,6 +3,15 @@
 // stand-ins for third-party plugins. Loaded before arrobo-core.php.
 if ( isset( $_SERVER['HTTP_X_TEST_HTTPS'] ) ) {
 	$_SERVER['HTTPS'] = 'on';
+	if ( 'https' === $_SERVER['HTTP_X_TEST_HTTPS'] ) {
+		add_filter(
+			'option_home',
+			function ( $url ) {
+				return str_replace( 'http://', 'https://', $url );
+			},
+			20
+		);
+	}
 }
 $arrobo_test = json_decode( (string) @file_get_contents( __DIR__ . '/test.json' ), true );
 
@@ -37,6 +46,28 @@ add_action(
 	},
 	9000
 );
+if ( ! empty( $arrobo_test['ottokit'] ) ) {
+	add_filter(
+		'option_active_plugins',
+		function ( $plugins ) {
+			return array_merge( (array) $plugins, array( 'suretriggers/suretriggers.php' ) );
+		}
+	);
+	add_action(
+		'rest_api_init',
+		function () {
+			register_rest_route( 'sure-triggers/v1', '/api-test', array( 'methods' => 'GET', 'callback' => '__return_true', 'permission_callback' => '__return_true' ) );
+		}
+	);
+}
+if ( ! empty( $arrobo_test['rest_blocked'] ) ) {
+	add_filter(
+		'rest_authentication_errors',
+		function ( $result ) {
+			return is_user_logged_in() ? $result : new WP_Error( 'rest_authentication_error', '', array( 'status' => 401 ) );
+		}
+	);
+}
 add_action(
 	'plugins_loaded',
 	function () use ( $arrobo_test ) {

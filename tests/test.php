@@ -141,9 +141,18 @@ check( 'versión oculta en portada y RSS', 200 === $home['code'] && ! preg_match
 check( 'la versión de otros plugins no se toca', "/a.js?ver=$ver.4" === in_wp( "return arrobo_co_remove_wp_version_strings('/a.js?ver=$ver.4');" ) );
 check( 'los archivos de WordPress cambian de URL al actualizar', 1 === preg_match( '#^/a\.js\?ver=[0-9a-f]{8}$#', in_wp( "return arrobo_co_remove_wp_version_strings('/a.js?ver=$ver');" ) ) );
 check( 'encabezado limpio', ! preg_match( '/wp-emoji|EditURI|rel=.shortlink/', $home['body'] ) );
-check( 'cabeceras de seguridad, sin HSTS', has( $home['head'], 'X-Frame-Options: SAMEORIGIN' ) && ! has( $home['head'], 'Strict-Transport' ) );
-setup( array( 'HSTS_MAX_AGE' => 2592000 ) );
-check( 'HSTS solo con HTTPS', ! has( http( '/' )['head'], 'Strict-Transport' ) && has( http( '/', null, array( 'X-Test-Https: 1' ) )['head'], 'Strict-Transport-Security: max-age=2592000' ) );
+check( 'cabeceras de seguridad, sin HSTS en HTTP', has( $home['head'], 'X-Frame-Options: SAMEORIGIN' ) && ! has( $home['head'], 'Strict-Transport' ) );
+$hsts = function ( $value ) {
+	return http( '/', null, array( "X-Test-Https: $value" ) )['head'];
+};
+check( 'HSTS activo por defecto en HTTPS', has( $hsts( 'https' ), 'Strict-Transport-Security: max-age=2592000' ), $hsts( 'https' ) );
+check( 'sin HSTS si la dirección del sitio es http', ! has( $hsts( 'http' ), 'Strict-Transport' ) );
+setup( array( 'HSTS_MAX_AGE' => 31536000 ) );
+check( 'HSTS con otra duración', has( $hsts( 'https' ), 'max-age=31536000' ) );
+setup( array( 'HSTS_MAX_AGE' => 0 ) );
+check( 'HSTS en 0 se olvida', has( $hsts( 'https' ), 'max-age=0' ) );
+setup( array( 'HSTS_MAX_AGE' => false ) );
+check( 'HSTS en false no se envía', ! has( $hsts( 'https' ), 'Strict-Transport' ) );
 setup( array(), array( 'jetpack' => true ) );
 $r = http( '/xmlrpc.php', $list );
 check( 'XML-RPC abierto para Jetpack, sin pingback', 200 === $r['code'] && has( $r['body'], 'system.multicall' ) && ! has( $r['body'], 'pingback.ping' ) );
@@ -285,6 +294,13 @@ check( 'checklist: página de autor', 'pending' === $r['users'][0] && has( $r['u
 setup( array( 'SECURITY' => false ) );
 $r = in_wp( $run );
 check( 'checklist sin módulo de seguridad', 'pending' === $r['users'][0] && has( $r['users'][1], 'API' ) && has( $r['users'][1], '?author=' ) && has( $r['users'][1], 'mapa' ) && 'pending' === $r['xmlrpc'][0], array( $r['users'], $r['xmlrpc'] ) );
+foreach ( array( 'sin bloqueo' => array( 'ottokit' => true ), 'nadie la usa' => array( 'rest_blocked' => true ) ) as $name => $double ) {
+	setup( array(), $double );
+	check( "checklist: API REST, $name", 'ok' === in_wp( 'return arrobo_co_check_rest()["status"];' ) );
+}
+setup( array(), array( 'ottokit' => true, 'rest_blocked' => true, 'perfmatters' => true ) );
+$r = in_wp( 'return arrobo_co_check_rest();' );
+check( 'checklist: API REST bloqueada para Ottokit', 'pending' === $r['status'] && has( $r['detail'], 'Ottokit' ) && has( $r['fix'], 'Perfmatters' ), $r );
 setup( array(), array( 'no_loopback' => true ) );
 $r = in_wp( $run );
 check( 'checklist: lo no comprobable nunca es "resuelto"', 'unknown' === $r['version'][0] && 'unknown' === $r['uploads'][0] && 'unknown' === $r['users'][0], $r );

@@ -55,8 +55,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 // Off by default. true redirects /author/<name>/ to the home page.
 // define( 'ARROBO_CO_SEC_AUTHOR_ARCHIVES', true );
 
-// Off by default (0). Browsers remember it: if the certificate expires, visitors
-// cannot enter until it is renewed. Start with a month, then a year (31536000).
+// HTTPS only (HSTS). On by default for sites whose address is https://, for 30
+// days renewed on every visit. Change it only to extend it (31536000 = a year), to
+// turn it off (0, browsers forget it) or to leave it to the hosting (false).
 // define( 'ARROBO_CO_HSTS_MAX_AGE', 2592000 );
 
 // ========================

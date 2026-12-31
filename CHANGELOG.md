@@ -3,9 +3,11 @@
 ## 2.1.0
 
 ### Nuevo
-- Checklist en Herramientas → Arrobo Core: 13 puntos de seguridad, correo y optimización que se comprueban solos cada día.
+- Checklist en Herramientas → Arrobo Core: 14 puntos de seguridad, correo y optimización que se comprueban solos cada día.
 - Correo de prueba, con el remitente real y el error del servidor.
-- Interruptor propio para cada protección de seguridad, HSTS opcional e interruptor de emergencia (`ARROBO_CO_DISABLED`).
+- Interruptor propio para cada protección de seguridad e interruptor de emergencia (`ARROBO_CO_DISABLED`).
+- HSTS activo en los sitios con HTTPS: el navegador recuerda durante 30 días que debe usar siempre la conexión segura.
+- Aviso cuando la API REST está bloqueada para Ottokit, Complianz, JetEngine, WooCommerce o Contact Form 7.
 
 ### Corregido
 - El actualizador rechaza archivos rotos o que no corresponden a la versión anunciada, comprueba el sitio después de instalar y restaura la versión anterior si deja de responder.

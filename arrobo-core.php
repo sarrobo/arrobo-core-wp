@@ -100,9 +100,10 @@ if ( ! defined( 'ARROBO_CO_SEC_UPLOADS' ) ) {
 if ( ! defined( 'ARROBO_CO_SEC_AUTHOR_ARCHIVES' ) ) {
 	define( 'ARROBO_CO_SEC_AUTHOR_ARCHIVES', false );
 }
-// Opt-in: seconds for Strict-Transport-Security. 0 = header not sent.
+// Seconds browsers remember to use HTTPS only (HSTS), renewed on every visit.
+// 0 makes them forget it. false leaves the header to the hosting.
 if ( ! defined( 'ARROBO_CO_HSTS_MAX_AGE' ) ) {
-	define( 'ARROBO_CO_HSTS_MAX_AGE', 0 );
+	define( 'ARROBO_CO_HSTS_MAX_AGE', 30 * DAY_IN_SECONDS );
 }
 
 // ========================
@@ -219,6 +220,16 @@ function arrobo_co_reveals_login( $user ) {
  */
 function arrobo_co_site_name() {
 	return wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES );
+}
+
+/**
+ * Whether the configured site address is HTTPS. home_url() cannot tell: it
+ * adopts the scheme of the current request.
+ *
+ * @return bool
+ */
+function arrobo_co_uses_https() {
+	return 'https' === wp_parse_url( get_option( 'home' ), PHP_URL_SCHEME );
 }
 
 /**
@@ -957,7 +968,8 @@ if ( ARROBO_CO_SECURITY ) {
 	// ----------------------------------------
 
 	/**
-	 * Send security headers. HSTS is opt-in and never sent over plain HTTP.
+	 * Send security headers. HSTS needs the site address itself to be HTTPS:
+	 * otherwise WordPress would redirect to HTTP and the browser back to HTTPS.
 	 */
 	function arrobo_co_security_headers() {
 		if ( headers_sent() ) {
@@ -968,8 +980,8 @@ if ( ARROBO_CO_SECURITY ) {
 			header( 'X-Frame-Options: SAMEORIGIN' );
 			header( 'Referrer-Policy: strict-origin-when-cross-origin' );
 		}
-		if ( (int) ARROBO_CO_HSTS_MAX_AGE > 0 && is_ssl() ) {
-			header( 'Strict-Transport-Security: max-age=' . (int) ARROBO_CO_HSTS_MAX_AGE );
+		if ( false !== ARROBO_CO_HSTS_MAX_AGE && is_ssl() && arrobo_co_uses_https() ) {
+			header( 'Strict-Transport-Security: max-age=' . max( 0, (int) ARROBO_CO_HSTS_MAX_AGE ) );
 		}
 	}
 
@@ -2049,6 +2061,12 @@ if ( ARROBO_CO_CHECKLIST ) {
 				'title'    => 'HTTPS obligatorio en el navegador (HSTS)',
 				'why'      => 'Evita que una visita empiece por HTTP y pueda ser interceptada.',
 			),
+			'rest'       => array(
+				'group'    => 'Correo y mantenimiento',
+				'severity' => 'high',
+				'title'    => 'API REST disponible para tus plugins',
+				'why'      => 'Sin ella, esas funciones dejan de responder sin mostrar ningún error.',
+			),
 			'emojis'     => array(
 				'group'    => 'Optimización',
 				'severity' => 'low',
@@ -2252,7 +2270,7 @@ if ( ARROBO_CO_CHECKLIST ) {
 	 * @param array $home Home page response.
 	 */
 	function arrobo_co_check_hsts( $home ) {
-		if ( 'https' !== wp_parse_url( home_url(), PHP_URL_SCHEME ) ) {
+		if ( ! arrobo_co_uses_https() ) {
 			return arrobo_co_check_result( 'pending', 'El sitio no usa HTTPS.', 'Instala un certificado y cambia las direcciones del sitio a https://.', 'high' );
 		}
 		$header = wp_remote_retrieve_header( $home, 'strict-transport-security' );
@@ -2260,7 +2278,7 @@ if ( ARROBO_CO_CHECKLIST ) {
 		if ( preg_match( '/max-age\s*=\s*"?([1-9]\d*)/i', $header ) ) {
 			return arrobo_co_check_result( 'ok', $header );
 		}
-		return arrobo_co_check_result( 'pending', 'El sitio no envía la cabecera.', 'Actívalo en tu hosting, o define ARROBO_CO_HSTS_MAX_AGE en arrobo-config.php. Empieza con 2592000 (un mes).' );
+		return arrobo_co_check_result( 'pending', 'El sitio no envía la cabecera.', arrobo_co_check_fix( ARROBO_CO_SECURITY && (int) ARROBO_CO_HSTS_MAX_AGE > 0, ARROBO_CO_SECURITY ? 'ARROBO_CO_HSTS_MAX_AGE' : 'ARROBO_CO_SECURITY' ) );
 	}
 
 	/**
@@ -2309,6 +2327,44 @@ if ( ARROBO_CO_CHECKLIST ) {
 			return arrobo_co_check_result( 'ok' );
 		}
 		return arrobo_co_check_result( 'pending', 'El sitio acepta pingbacks.', arrobo_co_check_fix( ARROBO_CO_SECURITY && ARROBO_CO_SEC_XMLRPC, 'ARROBO_CO_SEC_XMLRPC' ) );
+	}
+
+	/**
+	 * Blocking the REST API for visitors is fine unless an active plugin gets
+	 * anonymous calls through it. Each one is tested: blockers keep exceptions.
+	 */
+	function arrobo_co_check_rest() {
+		$plugins = array(
+			'suretriggers/'   => array( 'Ottokit', 'sure-triggers/v1' ),
+			'complianz-gdpr'  => array( 'Complianz', 'complianz/v1' ),
+			'jet-engine/'     => array( 'JetEngine', 'jet-engine/v2' ),
+			'woocommerce/'    => array( 'WooCommerce', 'wc/store/v1' ),
+			'contact-form-7/' => array( 'Contact Form 7', 'contact-form-7/v1' ),
+		);
+		$active  = implode( "\n", (array) get_option( 'active_plugins', array() ) );
+		$blocked = array();
+		foreach ( $plugins as $file => $plugin ) {
+			if ( ! preg_match( '/^' . preg_quote( $file, '/' ) . '/m', $active ) ) {
+				continue;
+			}
+			$response = arrobo_co_probe( rest_url( $plugin[1] ) );
+			if ( is_wp_error( $response ) ) {
+				return arrobo_co_check_result( 'unknown', $response->get_error_message() );
+			}
+			if ( in_array( wp_remote_retrieve_response_code( $response ), array( 401, 403 ), true ) ) {
+				$blocked[] = $plugin[0];
+			}
+		}
+		if ( ! $blocked ) {
+			return arrobo_co_check_result( 'ok' );
+		}
+		return arrobo_co_check_result(
+			'pending',
+			sprintf( 'Está bloqueada para: %s.', implode( ', ', $blocked ) ),
+			arrobo_co_perfmatters_active()
+				? 'En Perfmatters, deja "Disable REST API" en su valor por defecto. Arrobo Core ya oculta los usuarios.'
+				: 'La bloquea un plugin de seguridad o el hosting: permite el acceso de visitantes a esas rutas.'
+		);
 	}
 
 	/**
