@@ -5,13 +5,17 @@
  * Client:  CLIENT_NAME
  * Created: YYYY-MM-DD
  *
- * Instructions:
- * 1. Copy this file to /wp-content/mu-plugins/arrobo-config.php
- * 2. Uncomment and modify ONLY the constants you need to override.
- * 3. This file loads BEFORE arrobo-core.php (alphabetical order),
- *    so any constant defined here takes priority.
- * 4. DO NOT rename this file — it must be arrobo-config.php.
- * 5. This file is NEVER auto-updated by the Self-Updater module.
+ * Instrucciones:
+ * 1. Copia este archivo a /wp-content/mu-plugins/arrobo-config.php, con ese
+ *    nombre exacto. No subas la carpeta samples ni otra copia: WordPress carga
+ *    todos los .php de mu-plugins y las constantes chocarían.
+ * 2. Quita las // solo en lo que cambie en este sitio.
+ * 3. Las actualizaciones automáticas nunca tocan este archivo, y no hace falta
+ *    ponerlo al día: las opciones nuevas llegan con un valor por defecto seguro.
+ *    La lista vigente está en Herramientas → Arrobo Core → Estado y opciones.
+ *
+ * Emergencia: si Arrobo Core impide entrar al sitio, agrega a wp-config.php
+ *     define( 'ARROBO_CO_DISABLED', true );
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -36,6 +40,34 @@ if ( ! defined( 'ABSPATH' ) ) {
 // define( 'ARROBO_CO_SELF_UPDATE', true );
 // define( 'ARROBO_CO_EMAIL_DELIVERY', true );
 // define( 'ARROBO_CO_MAIL_LOG', true );
+// define( 'ARROBO_CO_CHECKLIST', true );
+
+// ========================
+// SECURITY (each protection has its own switch)
+// ========================
+
+// define( 'ARROBO_CO_SEC_HIDE_USERS', true );    // Login names: REST, ?author=, sitemap, RSS, oEmbed, login errors.
+// define( 'ARROBO_CO_SEC_XMLRPC', true );        // Closes xmlrpc.php (stays open for Jetpack / WooPayments).
+// define( 'ARROBO_CO_SEC_HIDE_VERSION', true );
+// define( 'ARROBO_CO_SEC_FILE_EDIT', true );     // Disables the theme/plugin file editor.
+// define( 'ARROBO_CO_SEC_APP_PASSWORDS', true ); // Set to false if a service needs Application Passwords.
+// define( 'ARROBO_CO_SEC_HEADERS', true );
+// define( 'ARROBO_CO_SEC_UPLOADS', true );       // Blocks PHP in uploads (Apache / LiteSpeed).
+
+// Off by default. true redirects /author/<name>/ to the home page.
+// define( 'ARROBO_CO_SEC_AUTHOR_ARCHIVES', true );
+
+// HTTPS only (HSTS). On by default for sites whose address is https://, for 30
+// days renewed on every visit. Change it only to extend it (31536000 = a year), to
+// turn it off (0, browsers forget it) or to leave it to the hosting (false).
+// define( 'ARROBO_CO_HSTS_MAX_AGE', 2592000 );
+
+// ========================
+// COMMENTS
+// ========================
+// Comma-separated post types that keep comments. Products: WooCommerce reviews.
+
+// define( 'ARROBO_CO_COMMENTS_KEEP_ON', 'product' );
 
 // ========================
 // HOSTING
@@ -64,7 +96,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 // ========================
 // PERFORMANCE
 // ========================
-// Heartbeat behavior: 'disable', 'only_editing', 'default'
+// Heartbeat behavior:
+//   'only_editing' (default)  normal in the editor, every 120 s in the rest of
+//                             the dashboard, off for visitors.
+//   'disable'                 off everywhere: also removes the session-expired
+//                             notice and post locking.
+//   'default'                 WordPress behavior.
 
 // define( 'ARROBO_CO_HEARTBEAT_BEHAVIOR', 'only_editing' );
 // define( 'ARROBO_CO_HEARTBEAT_FREQUENCY', 60 );
@@ -76,7 +113,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 // ========================
 
 // define( 'ARROBO_CO_UPDATE_URL', 'https://arrobo.ec/agency/update.json' );
-// define( 'ARROBO_CO_UPDATE_FREQUENCY', 30 );
+// Days between checks.
+// define( 'ARROBO_CO_UPDATE_FREQUENCY', 1 );
 
 // ========================
 // EMAIL DELIVERY (RESEND SMTP)
@@ -122,33 +160,32 @@ if ( ! defined( 'ABSPATH' ) ) {
 //
 // define( 'ARROBO_CO_MAIL_FROM_POLICY', 'strict' );
 
-// Domain used to build the noreply@<domain> From address. Override when
-// the verified email-sending domain is NOT the same as the site domain —
-// common best practice: send transactional mail from a subdomain like
-// updates.example.com to isolate its deliverability reputation from the
-// bare domain.
+// Domain verified in Resend. Required when ARROBO_CO_RESEND_API_KEY is set: the
+// checklist shows a critical notice until it is filled in.
 //
-// If unset, falls back to the home_url() host with www. stripped.
-//
-// Example: site at https://eltioboris.com with Resend verifying
-// updates.eltioboris.com → set this to 'updates.eltioboris.com'.
-//
-// define( 'ARROBO_CO_MAIL_FROM_DOMAIN', 'updates.cliente.com' );
+// Agency standard: 'updates.<client domain>', which isolates the reputation of
+// the main domain. Any other domain verified in Resend is also valid.
 
-// Optional Reply-To address. Independent of From policy. If defined and
-// non-empty, every wp_mail() gets this Reply-To header. Useful when From
-// is noreply@<subdomain> but customers still need a reachable mailbox.
-//
+define( 'ARROBO_CO_MAIL_FROM_DOMAIN', '' );
+
+// Optional Reply-To for messages that do not carry one. Contact forms keep the
+// visitor's address. WooCommerce sets its own on most emails.
 // define( 'ARROBO_CO_MAIL_REPLY_TO', 'contacto@cliente.com' );
+//
+// Use it on every email, replacing the existing one.
+// define( 'ARROBO_CO_MAIL_REPLY_TO_FORCE', true );
 
 // ========================
 // MAIL LOG (OBSERVABILITY)
 // ========================
 // Captures every wp_mail() attempt (metadata only — no message body or
 // attachments) as a rolling buffer. Visible at:
-//   Tools → Arrobo Mail Log
+//   Tools → Arrobo Core → Correo
 //
 // Independent of host log retention. Critical for diagnosing mail issues
 // on hosts that don't persist PHP error logs (Hostinger Shared, etc.).
 
 // define( 'ARROBO_CO_MAIL_LOG_MAX', 100 );
+
+// Days each entry is kept. It holds personal data (recipients and subjects).
+// define( 'ARROBO_CO_MAIL_LOG_DAYS', 30 );
