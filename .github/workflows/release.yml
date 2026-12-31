@@ -1,0 +1,31 @@
+# Publicar: sube la etiqueta vX.Y.Z. Si las pruebas pasan, crea el release con
+# arrobo-core.php y update.json. Los sitios no se actualizan hasta que subas ese
+# update.json a https://arrobo.ec/agency/. Ese paso es manual a propósito: así
+# nadie puede distribuir una versión con acceso solo a GitHub.
+name: Publicar
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    uses: ./.github/workflows/tests.yml
+
+  release:
+    needs: tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          php bin/make-update-json.php "${TAG#v}" > update.json
+          php -r 'echo json_decode(file_get_contents("update.json"))->changelog;' > notes.md
+          gh release create "$TAG" arrobo-core.php update.json samples/arrobo-config.php --title "$TAG" --notes-file notes.md
