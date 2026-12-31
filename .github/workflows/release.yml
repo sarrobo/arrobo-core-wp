@@ -1,7 +1,8 @@
-# Publicar: sube la etiqueta vX.Y.Z. Si las pruebas pasan, crea el release con
-# arrobo-core.php y update.json. Los sitios no se actualizan hasta que subas ese
-# update.json a https://arrobo.ec/agency/. Ese paso es manual a propósito: así
-# nadie puede distribuir una versión con acceso solo a GitHub.
+# Publicar: en GitHub, Releases → Draft a new release, crea la etiqueta vX.Y.Z
+# sobre main y publica sin adjuntar nada. Si las pruebas pasan, este flujo agrega
+# arrobo-core.php, update.json y la plantilla. Los sitios no se actualizan hasta
+# que subas ese update.json a https://arrobo.ec/agency/. Ese paso es manual a
+# propósito: así nadie puede distribuir una versión con acceso solo a GitHub.
 name: Publicar
 
 on:
@@ -28,4 +29,9 @@ jobs:
         run: |
           php bin/make-update-json.php "${TAG#v}" > update.json
           php -r 'echo json_decode(file_get_contents("update.json"))->changelog;' > notes.md
-          gh release create "$TAG" arrobo-core.php update.json samples/arrobo-config.php --title "$TAG" --notes-file notes.md
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --title "$TAG" --notes-file notes.md
+          else
+            gh release create "$TAG" --title "$TAG" --notes-file notes.md
+          fi
+          gh release upload "$TAG" arrobo-core.php update.json samples/arrobo-config.php --clobber
